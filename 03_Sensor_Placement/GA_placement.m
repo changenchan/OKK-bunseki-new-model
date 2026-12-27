@@ -15,9 +15,10 @@
 %   ../00_Core_Data/distance_rank_3d_from_ModelInfo.csv
 %
 % 出力:
-%   Results/GA/<手法>_<方向>_N<センサ数>.csv   例：A_z_N20.csv，B_z_N40.csv
+%   Results/GA/<runLabel>_<方向>_N<センサ数>.csv   例：A_z_N20.csv，B04_z_N40.csv
 %       各行：λ, C, 1−λ, R, J, センサ番号（N 個．手法 B は固定点が先頭）
-%   Results/GA/<手法>_<方向>_N<センサ数>_fixed.txt（手法 B のみ．固定点の番号）
+%   Results/GA/<runLabel>_<方向>_N<センサ数>_fixed.txt（手法 B のみ．固定点の番号）
+%   runLabel が空 '' のときは <手法>（A または B）になる
 %
 % GA の設定（個体数 120，世代数 100，エリート 6，交叉率 0.7，乱数シード 42，
 % 交叉・突然変異の方式）は GA_weighted_objective.m と同じ．
@@ -32,13 +33,17 @@ clear; clc;
 
 method        = 'B';        % 'A'（固定なし） または 'B'（熱源の近くを固定）
 selected_axis = 'z';        % 'x', 'y', 'z'
-sensor_numbers = [40 80 120 160 200]; % センサの総数 N（手法 B では固定点を含む）
+sensor_numbers = [20 40 80 120 160 200]; % センサの総数 N（手法 B では固定点を含む）
+sensor_numbers = [40 80 120];
+sensor_numbers = [20 160 200];
+
+% 出力ファイル名の頭（空 '' なら method と同じ）。固定点を変えたときに上書きしないため
+runLabel = 'B04';           % 例：'B04' → Results/GA/B04_z_N40.csv
 
 % 手法 B の固定点（センサ候補点の番号 1〜398）と，その根拠
-fixedIDs    = [253 341 275 284 390 391 348 347 59 60 108 107 313 314 164 163 43 42 124 125];
-              % H1:253,341 H2:275,284 H3:390,391 H4:348,347 H5:59,60
-              % H6:108,107 H7:313,314 H8:164,163 H9:43,42 H10:124,125
-fixedSource = 'heater_2pts: ヒータ H1〜H10 の取付位置（推定）から近い順に 2 点';
+fixedIDs    = [253 341 108 107 43 42 124 125];
+              % 実験04で加熱するヒータのみ：H1:253,341 H6:108,107 H9:43,42 H10:124,125
+fixedSource = 'heat04_2pts: 実験04で加熱するヒータ H1,H6,H9,H10 の取付位置（推定）から近い順に 2 点';
 
 lambda_patterns = linspace(0, 1, 21);
 seed = 42;
@@ -48,6 +53,8 @@ seed = 42;
 % ================================================================
 
 method = upper(char(method));
+if isempty(runLabel), runLabel = method; end
+runLabel = char(runLabel);
 selected_axis = lower(char(selected_axis));
 assert(ismember(method, {'A', 'B'}), 'method は ''A'' か ''B'' です');
 assert(ismember(selected_axis, {'x', 'y', 'z'}), 'selected_axis は x, y, z のいずれかです');
@@ -181,7 +188,7 @@ for N = sensor_numbers
             method, N, lambda, iw, numel(lambda_patterns), C, R, J, toc(t_loop) / 60);
     end
 
-    outBase = sprintf('%s_%s_N%d', method, selected_axis, N);
+    outBase = sprintf('%s_%s_N%d', runLabel, selected_axis, N);
     writematrix(datas, fullfile(outputDir, [outBase '.csv']));
     if strcmp(method, 'B')
         fid = fopen(fullfile(outputDir, [outBase '_fixed.txt']), 'w', 'n', 'UTF-8');
