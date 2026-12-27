@@ -30,13 +30,15 @@ clear; clc;
 % 設定（変えるのはここだけ）
 % ================================================================
 
-method        = 'A';        % 'A'（固定なし） または 'B'（熱源の近くを固定）
+method        = 'B';        % 'A'（固定なし） または 'B'（熱源の近くを固定）
 selected_axis = 'z';        % 'x', 'y', 'z'
-sensor_numbers = [160 200];   % センサの総数 N（手法 B では固定点を含む）
+sensor_numbers = [40 80 120 160 200]; % センサの総数 N（手法 B では固定点を含む）
 
 % 手法 B の固定点（センサ候補点の番号 1〜398）と，その根拠
-fixedIDs    = [];           % 例：[12 45 78 ...]（ヒータ H1〜H10 に一番近い候補点）
-fixedSource = '';           % 例：'ヒータ H1〜H10 の取付位置に一番近い候補点'
+fixedIDs    = [253 341 275 284 390 391 348 347 59 60 108 107 313 314 164 163 43 42 124 125];
+              % H1:253,341 H2:275,284 H3:390,391 H4:348,347 H5:59,60
+              % H6:108,107 H7:313,314 H8:164,163 H9:43,42 H10:124,125
+fixedSource = 'heater_2pts: ヒータ H1〜H10 の取付位置（推定）から近い順に 2 点';
 
 lambda_patterns = linspace(0, 1, 21);
 seed = 42;
@@ -142,6 +144,15 @@ for N = sensor_numbers
         t_loop = tic;
         lambda = lambda_patterns(iw);
         beq = [lambda, 1 - lambda];
+
+        % N = 固定点の数のときは GA が選ぶ点がないので，固定点だけで C・R・J を計算する
+        if nFree == 0
+            [J, C, R, ids] = calcCRJ(beq, fixedIDs, pool, EX, distance_rank);
+            datas = [datas; lambda, C, 1 - lambda, R, J, ids]; %#ok<AGROW>
+            fprintf('手法 %s | N = %d | λ = %.2f（%2d/%2d）：固定点のみ，C = %.4f，R = %.4f，J = %.4f\n', ...
+                method, N, lambda, iw, numel(lambda_patterns), C, R, J);
+            continue;
+        end
 
         initialPopulation = zeros(numIndividuals, n);
         for m = 1:numIndividuals
