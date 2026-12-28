@@ -39,12 +39,12 @@ clear; clc;
 
 method         = 'A';
 selected_axis  = 'z';
-sensor_numbers = [12 32 72 112 152 192];
+sensor_numbers = [148];
 runLabel       = 'A';
 fixedIDs       = [];
 
 % 出力ファイル名の頭（空 '' なら method と同じ）。固定点を変えたときに上書きしないため
-runLabel = 'B04';           % 例：'B04' → Results/GA/B04_z_N40.csv
+% runLabel = 'B04';           % 例：'B04' → Results/GA/B04_z_N40.csv
 
 % % 手法 B の固定点（センサ候補点の番号 1〜398）と，その根拠
 % fixedIDs    = [253 341 108 107 43 42 124 125];
