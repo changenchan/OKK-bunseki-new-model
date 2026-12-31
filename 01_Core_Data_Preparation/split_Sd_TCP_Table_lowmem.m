@@ -19,11 +19,11 @@ scriptDir = fileparts(mfilename('fullpath'));
 coreDir   = fullfile(scriptDir, '..', '00_Core_Data');
 
 targets = {
-    'X_lower',   1,   30610,   30323;
-    'X_higher',  1,   30611,   30321;
-    'Y_lower',   2,   30617,   30301;
-    'Y_higher',  2,   30622,   30297;
-    'Z',         3,   30642,   30289;
+    'X_lower',   1,   120358,   119834;
+    'X_higher',  1,   120359,   119830;
+    'Y_lower',   2,   120371,   119785;
+    'Y_higher',  2,   120378,   119777;
+    'Z',         3,   120412,   119754;
 };
 unitScale = 1e3;   unitStr = 'um/K';
 idx2label = ["UX","UY","UZ"];
